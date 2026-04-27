@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>장빈 - 3D Artist & Designer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	
+	<link rel="stylesheet" type="text/css" href="css/normalize.css" />
+	<link rel="stylesheet" type="text/css" href="css/default.css">
+    <style>
+        .snow-container{position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100001;}
+        /* --- 1. 核心变量与重置 --- */
+        :root {
+            --primary: #1a1a2e;
+            --accent: #3b82f6;
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+            --card-bg: rgba(255, 255, 255, 0.85); /* 半透明卡片 */
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            
+            /* --- 重点修改：动态微渐变背景 --- */
+            background: linear-gradient(-45deg, #8888b8, #8a73a3, #818693, #a8b4c0);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+        }
+
+        /* 背景流动动画 */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        ul { list-style: none; }
+
+        /* --- 2. 布局与容器 --- */
+        .container {
+            max-width: 2300px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* --- 3. 玻璃拟态导航栏 --- */
+        /* --- 3. 玻璃拟态导航栏 (高透明版) --- */
+        header {
+            position: sticky;
+            top: 20px; 
+            z-index: 100;
+            margin-bottom: 40px;
+        }
+
+        .nav-card {
+            /* 👇 核心修改：背景更透明 (0.15 表示 15% 的白色不透明度) */
+            background: rgba(255, 255, 255, 0.15); 
+            
+            /* 👇 增加模糊度，让透出的背景更朦胧，保证文字清晰 */
+            backdrop-filter: blur(2px); 
+            -webkit-backdrop-filter: blur(20px);
+            
+            /* 👇 边框稍微明显一点，勾勒轮廓 */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            
+            border-radius: 50px;
+            padding: 12px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            
+            /* 👇 阴影稍微加深，增加层次感 */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); 
+        }
+
+        /* 字体颜色保持不变，因为它们是继承自父级或单独定义的深色 */
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary); /* 深色字体，在透明背景上依然清晰 */
+            letter-spacing: -0.5px;
+        }
+
+           .nav-links { display: flex; gap: 24px; }
+        
+        .nav-links a {
+            font-size: 1.4rem;       /* 👈 修改这里：从 0.9rem 加大到 1.1rem (约 17.6px) */
+            font-weight: 1000;        /* 👈 修改这里：从 500 加粗到 700 (Bold) */
+            color: #000000;  
+            transition: all 0.2s;    /* 增加一点过渡效果，让悬停更平滑 */
+        }
+        
+        .nav-links a:hover { 
+            color: var(--accent);    /* 悬停时变蓝 */
+            transform: translateY(-2px); /* 可选：悬停时微微上浮 */
+        }
+
+        /* --- 4. 通用卡片样式 --- */
+               /* --- 4. 通用卡片样式 (方案一：极光渐变) --- */
+        .card {
+            background: rgba(255, 255, 255, 0.7); /* 稍微降低不透明度以透出背景 */
+            border-radius: var(--radius);
+            padding: 48px;
+            margin-bottom: 32px;
+            
+            /* 核心：利用 background-clip 实现渐变边框 */
+            border: double 4px transparent;
+            background-image: linear-gradient(white, white), 
+                              linear-gradient(135deg, #446498, #8a73a3, #436192);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.15); /* 带颜色的阴影 */
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.25);
+            /* 悬停时加深渐变 */
+            background-image: linear-gradient(white, white), 
+                              linear-gradient(135deg, #2563eb, #7c3aed, #2563eb);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--primary);
+            display: inline-block;
+        }
+        
+        /* 标题装饰点 */
+        h2::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 4px;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        /* --- 5. Hero 区域 (修改为左右布局) --- */
+        .hero {
+            display: flex;             /* 启用 Flex 布局 */
+            align-items: center;       /* 关键：垂直居中 */
+            justify-content: center;   /* 关键：整体水平居中 */
+            padding: 60px 80px;        /* 增加左右内边距 */
+            position: relative;
+            overflow: hidden;
+            gap: 100px;                 /* 头像和文字之间的间距 */
+            text-align: left;          /* 文字左对齐 */
+        }
+
+        /* 装饰光晕保持不变 */
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 140%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, rgba(255,255,255,0) 60%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 左侧头像容器 */
+        .hero-image-wrapper {
+            flex-shrink: 0; /* 防止头像被压缩 */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 头像样式保持不变 */
+        .avatar {
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 0; /* 移除底部间距，因为现在是Flex布局 */
+            border: 4px solid white;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .avatar:hover { transform: scale(1.05) rotate(3deg); }
+
+        /* 右侧文字内容容器 */
+             /* 右侧文字内容容器 */
+        .hero-content {
+            flex: 1; 
+            max-width: 700px; 
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center;      /* <--- 新增：让内部元素水平居中 */
+            text-align: center;       /* <--- 新增：让文字内容居中 */
+        }
+
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero-desc {
+            max-width: 100%; 
+            margin: 0 0 32px 0;
+            color: var(--text-sub);
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .btn-group { 
+            display: flex; 
+            gap: 16px; 
+            justify-content: flex-start; /* 按钮左对齐 */
+        }
+        
+        .btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* --- 移动端适配：小屏幕恢复上下布局 --- */
+        @media (max-width: 768px) {
+            .hero {
+                flex-direction: column; /* 手机上恢复上下排列 */
+                text-align: center;
+                padding: px 24px;
+                gap: 40px;
+            }
+            .hero-content {
+                align-items: center; /* 手机端正中 */
+            }
+            .btn-group { justify-content: center; }
+            .avatar { margin-bottom: 24px; } /* 恢复头像底部间距 */
+        }
+
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero-desc {
+            max-width: 600px;
+            margin: 0 auto 32px;
+            color: var(--text-sub);
+        }
+
+        .btn-group { display: flex; justify-content: center; gap: 16px; }
+        
+        .btn {
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 26, 46, 0.2);
+        }
+        .btn-primary:hover { background: #2d2d44; transform: translateY(-2px); }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid #e5e7eb;
+            color: var(--text-main);
+        }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* --- 6. 第一个跑马灯画廊 (Project) --- */
+        .projects-container { 
+            position: relative; 
+            padding: 20px 0; 
+            overflow: hidden; /* 隐藏超出部分 */
+            width: 100%;
+        }
+        
+        .projects-track {
+            display: flex;
+            gap: 24px;
+            width: max-content; /* 宽度由内容决定 */
+            /* 运行动画：名称 时长 线性 无限循环 */
+            animation: scrollLeft 30s linear infinite; 
+        }
+
+        /* 鼠标悬停时暂停播放，方便用户查看 */
+        .projects-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* 定义向左滚动的动画 */
+        @keyframes scrollLeft {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); } /* 移动总宽度的一半（因为内容复制了一份） */
+        }
+
+        .project-slide {
+            /* 👇 核心修改：放大尺寸 + 超宽淡蓝边框 */
+            width: 400px;          
+            flex-shrink: 0; 
+            background: white;
+            border-radius: 40px;   
+            overflow: hidden;      /* 保持隐藏，防止图片溢出 */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            transition: all 0.3s;
+            
+            /* 👇 修改这里：加宽边框到 8px，颜色稍微加深一点以便看见 */
+            border: 5px solid rgba(147, 7, 240, 0.4); 
+            
+            /* 👇 新增：确保内容在边框内部，不被遮挡 */
+            box-sizing: border-box; 
+        }
+        
+        /* 可选：鼠标悬停时边框变深且发光 */
+        .project-slide:hover { 
+            transform: scale(1.05); 
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6), 0 20px 40px rgba(0,0,0,0.2); /* 增加蓝色光晕 */
+            z-index: 10;
+            border-color: rgba(59, 130, 246, 1); /* 悬停时变成实心蓝 */
+        }
+        
+        .project-slide img { 
+            width: 100%; 
+            height: 550px;         
+            object-fit: cover; 
+            display: block;
+            border-radius: 32px;   /* 👇 新增：让图片圆角比卡片小一点，露出边框角落 */
+        }
+        
+        .project-title {
+            padding: 16px;         /* 增加内边距 */
+            font-size: 1.3rem;     /* 字体稍微加大 */
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-main);
+            background: white;     /* 确保标题背景干净 */
+        }
+
+        /* --- 8. 独立跑马灯样式 (用于 작품 板块) --- */
+        .marquee-custom-container {
+            position: relative;
+            padding: 20px 0;
+            overflow: hidden;
+            width: 100%;
+            margin-top: 20px; /* 与标题的间距 */
+        }
+
+        .marquee-custom-track {
+            display: flex;
+            gap: 20px; /* 图片之间的间距 */
+            width: max-content;
+            animation: scrollCustom 13s linear infinite; /* 25s是速度，越小越快 */
+        }
+
+        .marquee-custom-track:hover {
+            animation-play-state: paused; /* 鼠标悬停暂停 */
+        }
+
+        @keyframes scrollCustom {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 独立卡片的样式，可以单独控制大小 */
+               /* 独立卡片的样式，可以单独控制大小 */
+        .custom-slide {
+            width: 380px;          /* 👈 修改这里：从 300px 改为 380px */
+            flex-shrink: 0;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 4px solid rgba(147, 7, 240, 0.3); 
+        }
+
+        .custom-slide:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-color: rgba(147, 7, 240, 0.8);
+        }
+
+             .custom-slide img {
+            width: 100%;
+            height: 380px;         /* 👈 修改这里：从 400px 改为 380px，与宽度一致 */
+            object-fit: cover;     /* 保持 cover，因为比例一致了，现在不会裁切重要内容 */
+            display: block;
+        }
+        
+        .custom-title {
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-main);
+            background: white;
+        }
+
+        /* 隐藏原来的左右按钮，因为现在是自动滚动 */
+        .nav-btn { display: none; }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); color: white; }
+        .prev-btn { left: -20px; }
+        .next-btn { right: -20px; }
+
+        /* --- 7. 其他细节 --- */
+        .about-content p { margin-bottom: 12px; color: var(--text-sub); }
+        
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .project-slide { flex: 0 0 85%; }
+            .nav-links { display: none; }
+            .hero-title { font-size: 2.2rem; }
+            .nav-btn { display: none; }
+        }
+                   /* --- 9. 视频网格布局样式 (加大版) --- */
+                /* --- 9. 视频网格布局样式 (YouTube iframe适配版) --- */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 一行两个 */
+            gap: 80px; /* 间距稍微调小一点，原来200px太大了，建议40-60px */
+            width: 100%;
+            max-width: 1500px; 
+            margin: 20px auto;
+        }
+
+        .video-item {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+            width: 100%;
+            /* 关键：使用 aspect-ratio 确保 iframe 保持 16:9 */
+            aspect-ratio: 16 / 9; 
+            position: relative;
+        }
+
+        .video-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
+        }
+
+        /* 修改选择器：从 video 改为 iframe */
+        .video-item iframe {
+            width: 100%;
+            height: 100%; /* 填满父容器 */
+            position: absolute;
+            top: 0;
+            left: 0;
+            border: none;
+        }
+
+        .video-caption {
+            /* 因为 iframe 填满了，标题需要绝对定位或者放在外面 */
+            /* 方案：标题放在 iframe 下方，但上面用了 aspect-ratio 和 absolute iframe */
+            /* 修正方案：让 iframe 只占上方，标题在下方 */
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px 16px;
+            text-align: center;
+            font-weight: 600;
+            color: white; /* 标题变白，因为背景是视频 */
+            font-size: 0.95rem;
+            background: rgba(0, 0, 0, 0.6); /* 半透明黑色背景，防止看不清字 */
+            z-index: 2;
+        }
+        </style>
+    
+    
+    
+</head>
+
+
+<body>
+    <div class="container">
+        <!-- 悬浮导航 -->
+        <header>
+            <div class="nav-card">
+                <div class="logo"><span style="color:var(--accent)">●</span> ZHANG BIN</div>
+                <ul class="nav-links">
+                    <li><a href="#about">학력</a></li>
+                    <li><a href="#skills">경력</a></li>
+                    <li><a href="#projects">작품</a></li>
+                    <li><a href="#contact">연락처</a></li>
+                    
+                </ul>
+            </div>
+        </header>
+
+
+
+        <!-- Hero -->
+        <section class="hero card">
+            <!-- 左侧：头像 -->
+            <div class="hero-image-wrapper">
+                <img class="avatar" src="image/touxiang.jpg" alt="Profile">
+            </div>
+
+            <!-- 右侧：文字介绍 -->
+            <div class="hero-content">
+                <h1 class="hero-title">장빈</h1>
+                <p class="hero-subtitle">3D Modeling | Video Design | AI Animation</p>
+                <p class="hero-desc" style="font-size: 1.2rem; font-weight: bold;">
+                    fl7548085@gmail.com
+                </p>
+                <div class="btn-group">
+                    <a href="#contact" class="btn btn-primary">연락 메일</a>
+                    <a href="#projects" class="btn btn-outline">작품 보기</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education -->
+        <section id="about" class="card">
+            <h2>학력 (Education)</h2>
+            <div class="about-content">
+                <p><strong>2026 - Present</strong> | 한양대학교 영상디자인 박사과정 재학</p>
+                <p><strong>2026</strong> | 상명대학교 애니메이션·만화 전공 졸업</p>
+                <p><strong>2017</strong> | 중국 길림애니메이션대학교 애니메이션 전공 졸업</p>
+            </div>
+        </section>
+
+        <!-- Experience -->
+        <section id="skills" class="card">
+            <h2>프로젝트 경험 (Experience)</h2>
+            <div class="about-content">
+                <p><strong>2023</strong> | 후난성 천저우시 박물관 개인전 「3D 수묵 예술 속 중국 장자 사상의 시각적 표현」 개최</p>
+                <p><strong>2017 ~ 2023</strong> | 샤먼 base문화발전유한회사 3D 모델러 근무<br>
+                <span style="color:#888; font-size:0.9em;">참여 프로젝트: Wish Dragon, Goodbye Monster, Free Fire, Willy's Wonderland 등</span></p>
+                <p><strong>2016</strong> | 중국 넷드래곤 웹소프트 3D 배경 모델러 근무 (魔域 프로젝트)</p>
+            </div>
+        </section>
+
+        <!-- Projects Gallery -->
+        <section id="projects" class="card">
+            <h2>프로젝트 참여 (Project)</h2>
+            <p style="margin-bottom: 24px; color: #666;"></p>
+            
+            <div class="projects-container">
+                
+                <div class="projects-track" id="projectsTrack">
+                    <!-- === 第一组图片 (原始数据) === -->
+                    <div class="project-slide">
+                        <img src="image/魔域.jpg" alt="Eudemons Online">
+                        <h3 class="project-title">魔域 (Eudemons Online)</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/许愿神龙.jpg"  alt="Wish Dragon">
+                        <h3 class="project-title">Wish Dragon</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/山海经之再见怪兽.jpg" alt="Goodbye Monster">
+                        <h3 class="project-title">Goodbye Monster</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/长空之王.jpg" alt="Born to Fly">
+                        <h3 class="project-title">Grena Game PV</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/Willy's Wonderland.jpg" alt="Willy's Wonderland">
+                        <h3 class="project-title">Willy's Wonderland</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/蛋宝大营救.jpg" alt="Out of the Nest">
+                        <h3 class="project-title">Born to Fly</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/Free Fire.jpg" alt="Free Fire">
+                        <h3 class="project-title">Born to Fly</h3>
+                    </div>
+
+                    <!-- === 第二组图片 (复制一份用于无缝衔接) === -->
+                    <div class="project-slide">
+                        <img src="image/魔域.jpg" alt="Eudemons Online">
+                        <h3 class="project-title">魔域 (Eudemons Online)</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/许愿神龙.jpg" alt="Wish Dragon">
+                        <h3 class="project-title">Wish Dragon</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/山海经之再见怪兽.jpg" alt="Goodbye Monster">
+                        <h3 class="project-title">Goodbye Monster</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/长空之王.jpg" alt="Born to Fly">
+                        <h3 class="project-title">Grena Game PV</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/Willy's Wonderland.jpg" alt="Willy's Wonderland">
+                        <h3 class="project-title">Willy's Wonderland</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/蛋宝大营救.jpg" alt="Out of the Nest">
+                        <h3 class="project-title">Born to Fly</h3>
+                    </div>
+                    <div class="project-slide">
+                        <img src="image/Free Fire.jpg" alt="Free Fire">
+                        <h3 class="project-title">Born to Fly</h3>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+        </section>
+
+
+        
+   <!-- Education / Works (独立跑马灯板块 - 修复版) -->
+        <section id="abouts" class="card">
+            <h2>작품 (Works)</h2>
+            <p style="margin-bottom: 20px; color: #666;"></p>
+            
+            <!-- 注意：这里必须使用独立的类名 marquee-custom-container -->
+            <div class="marquee-custom-container">
+                <!-- 注意：这里必须使用独立的类名 marquee-custom-track -->
+                <div class="marquee-custom-track">
+                    
+                    <!-- === 第一组图片 (你的新作品) === -->
+                                       <!-- === 第一组图片 (已添加独立 ID) === -->
+                    
+                    <div class="custom-slide" id="slide-1">
+                        <img src="image/3D 수묵화1.jpg" alt="Work 1">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                    <div class="custom-slide" id="slide-2">
+                        <img src="image/3D 수묵화2.jpg" alt="Work 2">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                    <div class="custom-slide" id="slide-3">
+                        <img src="image/3D 수묵화8.jpg" alt="Work 5">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                     <div class="custom-slide" id="slide-4">
+                        <img src="image/3D 수묵화10.jpg" alt="Work 5">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                     <div class="custom-slide" id="slide-5">
+                        <img src="image/3D 수묵화11.jpg" alt="Work 5">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                      <div class="custom-slide" id="slide-6">
+                        <img src="image/三渲二角色01.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                      <div class="custom-slide" id="slide-7">
+                        <img src="image/三渲二角色02.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                     <div class="custom-slide" id="slide-8">
+                        <img src="image/作品01.jpg" alt="Work 5">
+                        <div class="custom-title"> 3D 모델링</div>
+                    </div>
+                      <div class="custom-slide" id="slide-9">
+                        <img src="image/作品02.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                      <div class="custom-slide" id="slide-10">
+                        <img src="image/作品03.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                         <div class="custom-slide" id="slide-11">
+                        <img src="image/作品04.jpg" alt="Work 5">
+                        <div class="custom-title"> 3D 모델링</div>
+                    </div>
+
+                    <!-- === 第二组图片 (复制时也要带上同样的 ID，或者为了简单起见，第二组可以不加 ID 保持默认大小，但为了无缝滚动建议保持一致) === -->
+                    <!-- 注意：HTML中ID必须唯一，所以第二组我们不加ID，让它使用默认CSS，或者你给第二组起不同的名字如 slide-1-b -->
+                    <!-- 这里为了简单，第二组我们暂时不加ID，它们会显示为默认的 380x380 -->
+                       <div class="custom-slide" id="slide-1">
+                        <img src="image/3D 수묵화1.jpg" alt="Work 1">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                    <div class="custom-slide" id="slide-2">
+                        <img src="image/3D 수묵화2.jpg" alt="Work 2">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                    <div class="custom-slide" id="slide-3">
+                        <img src="image/3D 수묵화8.jpg" alt="Work 5">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                     <div class="custom-slide" id="slide-4">
+                        <img src="image/3D 수묵화10.jpg" alt="Work 5">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                     <div class="custom-slide" id="slide-5">
+                        <img src="image/3D 수묵화11.jpg" alt="Work 5">
+                        <div class="custom-title">3D수묵화</div>
+                    </div>
+                      <div class="custom-slide" id="slide-6">
+                        <img src="image/三渲二角色01.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                      <div class="custom-slide" id="slide-7">
+                        <img src="image/三渲二角色02.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                     <div class="custom-slide" id="slide-8">
+                        <img src="image/作品01.jpg" alt="Work 5">
+                        <div class="custom-title"> 3D 모델링</div>
+                    </div>
+                      <div class="custom-slide" id="slide-9">
+                        <img src="image/作品02.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                      <div class="custom-slide" id="slide-10">
+                        <img src="image/作品03.jpg" alt="Work 2">
+                        <div class="custom-title">3D 모델링</div>
+                    </div>
+                         <div class="custom-slide" id="slide-11">
+                        <img src="image/作品04.jpg" alt="Work 5">
+                        <div class="custom-title"> 3D 모델링</div>
+                    </div>
+                    <!-- ...以此类推复制剩下的... -->
+        </section>
+                      <!-- Video Introduction (5个视频网格版) -->
+               <!-- Video Introduction (YouTube版) -->
+        <section id="video-intro" class="card">
+            <h2>비디오 소개 (Video Intro)</h2>
+            <p style="margin-bottom: 30px; color: #666;">저의 주요 프로젝트 비디오 모음입니다.</p>
+            
+           <div class="video-grid">
+    <!-- 视频 1 -->
+    <div class="video-item">
+        <!-- ✅ 注意：这里把 watch?v= 改成了 embed/ -->
+        <iframe 
+            src="https://www.youtube.com/embed/T_pZ2O1dl2c" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+        <div class="video-caption">Project Demo 01</div>
+    </div>
+
+                <!-- 视频 2 -->
+                <div class="video-item">
+        <!-- ✅ 注意：这里把 watch?v= 改成了 embed/ -->
+        <iframe 
+            src="https://www.youtube.com/embed/vzCnCOsfQVg" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+        <div class="video-caption">Project Demo 01</div>
+    </div>
+                <!-- 视频 3 -->
+               <div class="video-item">
+        <!-- ✅ 注意：这里把 watch?v= 改成了 embed/ -->
+        <iframe 
+            src="https://www.youtube.com/embed/MHjiRk6Gh1E" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+        <div class="video-caption">Project Demo 01</div>
+    </div>
+                <!-- 视频 4 -->
+                <div class="video-item">
+        <!-- ✅ 注意：这里把 watch?v= 改成了 embed/ -->
+        <iframe 
+            src="https://www.youtube.com/embed/bo66zn3tmAg" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            allowfullscreen>
+        </iframe>
+        <div class="video-caption">Project Demo 01</div>
+    </div>
+            </div>
+        </section>
+        </section>
+
+
+
+        <!-- Contact -->
+        <section id="contact" class="card" style="text-align: center;">
+            <h2>이메일 및 전화번호 (Contact)</h2>
+            <p class="hero-desc" style="margin: 0 auto 24px;">fl7548085@gmail.com👋</p>
+             <p class="hero-desc" style="margin: 0 auto 24px;">01083289187👋</p>
+            <a class="btn btn-primary" href="mailto:example@example.com" style="padding: 14px 36px; font-size: 1rem;">
+                📧发送邮件
+            </a>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Jang Bin. All rights reserved.</p>
+        </footer>
+    </div>
+    <article class="htmleaf-container">
+		 
+		<div class="snow-container"></div>
+	</article>
+	
+	<script src="http://libs.useso.com/js/jquery/2.1.1/jquery.min.js" type="text/javascript"></script>
+	<script>window.jQuery || document.write('<script src="js/jquery-2.1.1.min.js"><\/script>')</script>
+	<script type="text/javascript" src="js/three.js"></script>
+	<script type="text/javascript">
+		function randomRange(t,i){return Math.random()*(i-t)+t}Particle3D=function(t){THREE.Particle.call(this,t),this.velocity=new THREE.Vector3(0,-2,0),this.velocity.rotateX(randomRange(-45,45)),this.velocity.rotateY(randomRange(0,360)),this.gravity=new THREE.Vector3(0,0,0),this.drag=1},Particle3D.prototype=new THREE.Particle,Particle3D.prototype.constructor=Particle3D,Particle3D.prototype.updatePhysics=function(){this.velocity.multiplyScalar(this.drag),this.velocity.addSelf(this.gravity),this.position.addSelf(this.velocity)};var TO_RADIANS=Math.PI/180;THREE.Vector3.prototype.rotateY=function(t){cosRY=Math.cos(t*TO_RADIANS),sinRY=Math.sin(t*TO_RADIANS);var i=this.z,o=this.x;this.x=o*cosRY+i*sinRY,this.z=o*-sinRY+i*cosRY},THREE.Vector3.prototype.rotateX=function(t){cosRY=Math.cos(t*TO_RADIANS),sinRY=Math.sin(t*TO_RADIANS);var i=this.z,o=this.y;this.y=o*cosRY+i*sinRY,this.z=o*-sinRY+i*cosRY},THREE.Vector3.prototype.rotateZ=function(t){cosRY=Math.cos(t*TO_RADIANS),sinRY=Math.sin(t*TO_RADIANS);var i=this.x,o=this.y;this.y=o*cosRY+i*sinRY,this.x=o*-sinRY+i*cosRY};
+		$(function(){var container=document.querySelector(".snow-container");if(/MSIE 6|MSIE 7|MSIE 8/.test(navigator.userAgent)){return}else{if(/MSIE 9|MSIE 10/.test(navigator.userAgent)){$(container).css("height",$(window).height()).bind("click",function(){$(this).fadeOut(1000, function(){$(this).remove()})})}}var containerWidth=$(container).width();var containerHeight=$(container).height();var particle;var camera;var scene;var renderer;var mouseX=0;var mouseY=0;var windowHalfX=window.innerWidth/2;var windowHalfY=window.innerHeight/2;var particles=[];var particleImage=new Image();particleImage.src="img/snow.png";var snowNum=500;function init(){camera=new THREE.PerspectiveCamera(75,containerWidth/containerHeight,1,10000);camera.position.z=1000;scene=new THREE.Scene();scene.add(camera);renderer=new THREE.CanvasRenderer();renderer.setSize(containerWidth,containerHeight);var material=new THREE.ParticleBasicMaterial({map:new THREE.Texture(particleImage)});for(var i=0;i<snowNum;i++){particle=new Particle3D(material);particle.position.x=Math.random()*2000-1000;particle.position.y=Math.random()*2000-1000;particle.position.z=Math.random()*2000-1000;particle.scale.x=particle.scale.y=1;scene.add(particle);particles.push(particle)}container.appendChild(renderer.domElement);document.addEventListener("mousemove",onDocumentMouseMove,false);document.addEventListener("touchstart",onDocumentTouchStart,false);document.addEventListener("touchmove",onDocumentTouchMove,false);setInterval(loop,1000/40)}function onDocumentMouseMove(event){mouseX=event.clientX-windowHalfX;mouseY=event.clientY-windowHalfY}function onDocumentTouchStart(event){if(event.touches.length==1){event.preventDefault();mouseX=event.touches[0].pageX-windowHalfX;mouseY=event.touches[0].pageY-windowHalfY}}function onDocumentTouchMove(event){if(event.touches.length==1){event.preventDefault();mouseX=event.touches[0].pageX-windowHalfX;mouseY=event.touches[0].pageY-windowHalfY}}function loop(){for(var i=0;i<particles.length;i++){var particle=particles[i];particle.updatePhysics();with(particle.position){if(y<-1000){y+=2000}if(x>1000){x-=2000}else{if(x<-1000){x+=2000}}if(z>1000){z-=2000}else{if(z<-1000){z+=2000}}}}camera.position.x+=(mouseX-camera.position.x)*0.005;camera.position.y+=(-mouseY-camera.position.y)*0.005;camera.lookAt(scene.position);renderer.render(scene,camera)}init()});
+	</script>
+ <article class="htmleaf-container">
+        <div class="snow-container"></div>
+    </article>
+    
+    <script src="http://libs.useso.com/js/jquery/2.1.1/jquery.min.js" type="text/javascript"></script>
+    <script>window.jQuery || document.write('<script src="js/jquery-2.1.1.min.js"><\/script>')</script>
+    <script type="text/javascript" src="js/three.js"></script>
+    
+    <!-- 雪花特效脚本 -->
+    <script type="text/javascript">
+        function randomRange(t,i){return Math.random()*(i-t)+t}Particle3D=function(t){THREE.Particle.call(this,t),this.velocity=new THREE.Vector3(0,-2,0),this.velocity.rotateX(randomRange(-45,45)),this.velocity.rotateY(randomRange(0,360)),this.gravity=new THREE.Vector3(0,0,0),this.drag=1},Particle3D.prototype=new THREE.Particle,Particle3D.prototype.constructor=Particle3D,Particle3D.prototype.updatePhysics=function(){this.velocity.multiplyScalar(this.drag),this.velocity.addSelf(this.gravity),this.position.addSelf(this.velocity)};var TO_RADIANS=Math.PI/180;THREE.Vector3.prototype.rotateY=function(t){cosRY=Math.cos(t*TO_RADIANS),sinRY=Math.sin(t*TO_RADIANS);var i=this.z,o=this.x;this.x=o*cosRY+i*sinRY,this.z=o*-sinRY+i*cosRY},THREE.Vector3.prototype.rotateX=function(t){cosRY=Math.cos(t*TO_RADIANS),sinRY=Math.sin(t*TO_RADIANS);var i=this.z,o=this.y;this.y=o*cosRY+i*sinRY,this.z=o*-sinRY+i*cosRY},THREE.Vector3.prototype.rotateZ=function(t){cosRY=Math.cos(t*TO_RADIANS),sinRY=Math.sin(t*TO_RADIANS);var i=this.x,o=this.y;this.y=o*cosRY+i*sinRY,this.x=o*-sinRY+i*cosRY};
+        $(function(){var container=document.querySelector(".snow-container");if(/MSIE 6|MSIE 7|MSIE 8/.test(navigator.userAgent)){return}else{if(/MSIE 9|MSIE 10/.test(navigator.userAgent)){$(container).css("height",$(window).height()).bind("click",function(){$(this).fadeOut(1000, function(){$(this).remove()})})}}var containerWidth=$(container).width();var containerHeight=$(container).height();var particle;var camera;var scene;var renderer;var mouseX=0;var mouseY=0;var windowHalfX=window.innerWidth/2;var windowHalfY=window.innerHeight/2;var particles=[];var particleImage=new Image();particleImage.src="img/snow.png";var snowNum=500;function init(){camera=new THREE.PerspectiveCamera(75,containerWidth/containerHeight,1,10000);camera.position.z=1000;scene=new THREE.Scene();scene.add(camera);renderer=new THREE.CanvasRenderer();renderer.setSize(containerWidth,containerHeight);var material=new THREE.ParticleBasicMaterial({map:new THREE.Texture(particleImage)});for(var i=0;i<snowNum;i++){particle=new Particle3D(material);particle.position.x=Math.random()*2000-1000;particle.position.y=Math.random()*2000-1000;particle.position.z=Math.random()*2000-1000;particle.scale.x=particle.scale.y=1;scene.add(particle);particles.push(particle)}container.appendChild(renderer.domElement);document.addEventListener("mousemove",onDocumentMouseMove,false);document.addEventListener("touchstart",onDocumentTouchStart,false);document.addEventListener("touchmove",onDocumentTouchMove,false);setInterval(loop,1000/40)}function onDocumentMouseMove(event){mouseX=event.clientX-windowHalfX;mouseY=event.clientY-windowHalfY}function onDocumentTouchStart(event){if(event.touches.length==1){event.preventDefault();mouseX=event.touches[0].pageX-windowHalfX;mouseY=event.touches[0].pageY-windowHalfY}}function onDocumentTouchMove(event){if(event.touches.length==1){event.preventDefault();mouseX=event.touches[0].pageX-windowHalfX;mouseY=event.touches[0].pageY-windowHalfY}}function loop(){for(var i=0;i<particles.length;i++){var particle=particles[i];particle.updatePhysics();with(particle.position){if(y<-1000){y+=2000}if(x>1000){x-=2000}else{if(x<-1000){x+=2000}}if(z>1000){z-=2000}else{if(z<-1000){z+=2000}}}}camera.position.x+=(mouseX-camera.position.x)*0.005;camera.position.y+=(-mouseY-camera.position.y)*0.005;camera.lookAt(scene.position);renderer.render(scene,camera)}init()});
+    </script>
+
+    <!-- ✅ 平滑滚动脚本 (修复版) -->
+    <script>
+        // 仅保留平滑滚动锚点链接
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+        <!-- ✅ 新增：背景音乐控制模块 (黑色留声机版) -->
+        <!-- ✅ 新增：背景音乐控制模块 (复古留声机版) -->
+   
+    </div>
+
+    
+</body>
+</html>
+    </script>
+    
+    
+</body>
+</html>
